@@ -1,0 +1,7 @@
+# Copia este archivo a sandbox/retrieve-by-sandbox-config en tu proyecto Salesforce.
+# Escribe un Tipo:NombreAPI exacto por línea, sin comodines.
+# Sustituye estos ejemplos por los componentes de tu proyecto y quita el #.
+
+# CustomMetadata:Configuracion_API.Integracion
+# NamedCredential:Integracion_API
+# ExternalCredential:Integracion_API
