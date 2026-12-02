@@ -13,6 +13,14 @@ Acordar con el usuario la definición de la solución, el plan de trabajo o ambo
 
 ## Definición de la solución
 
+Antes de escribir, identificar la [rama activa y su carpeta](../git-workflow/SKILL.md#rama-activa-y-carpeta-del-cambio). En `feature/<nombre>`, aplicar el flujo completo de definición y planificación. En `hotfix/<nombre>`, aplicar la definición breve de hotfix.
+
+### Definición breve de hotfix
+
+Usar únicamente `hotfix/<nombre>/documentation/definition.md` para documentar y aprobar el alcance. Describir el problema observado en PRD, la corrección y los componentes afectados, cómo verificar el resultado y cualquier paso de puesta en servicio con su responsable. Si se crea un componente, incluir los [accesos aplicables](#accesos-a-componentes-nuevos). Marcar el documento como `APROBADO` con aprobación explícita y entregarlo a [Desarrollo Salesforce](../salesforce-development/SKILL.md). Registrar los refinamientos del alcance en el mismo documento. Omitir el análisis, el plan por tareas y la bitácora de decisiones independientes.
+
+### Definición de una feature
+
 1. Identificar el problema, el objetivo, las personas involucradas, las reglas de negocio y los límites del alcance. Redactar criterios de aceptación que describan resultados observables.
 2. Revisar los procesos y capacidades existentes que sean pertinentes. Registrar la evidencia que sustenta las decisiones, las suposiciones y las preguntas abiertas. Consultar al usuario cuando quede pendiente una decisión que afecte el alcance o la solución.
 3. Comparar alternativas viables cuando exista una decisión que tomar. Considerar la reutilización de capacidades actuales, el impacto para los usuarios, las dependencias y los riesgos. Recomendar una opción y documentar la que el usuario elija, con su justificación.
@@ -27,9 +35,9 @@ Acordar con el usuario la definición de la solución, el plan de trabajo o ambo
 
 Evaluar el acceso de cada componente nuevo aunque la solicitud omita los permisos. Identificar quién debe usarlo (usuarios de negocio, usuarios de integración o automatizaciones), qué operaciones necesita y por qué vía. Para objetos y campos, revisar los permisos de objeto (CRUD), la seguridad a nivel de campo (FLS) y, cuando corresponda, el acceso a registros y la exposición en la interfaz. Para otros componentes, revisar los controles aplicables, como ejecución de Flow o Apex, visibilidad de aplicaciones y pestañas o compartición de vistas y carpetas.
 
-Registrar en `work-plan.md` el nombre API del componente, los destinatarios, el acceso mínimo requerido y el mecanismo concreto con su nombre cuando corresponda (perfil, conjunto de permisos, grupo de conjuntos de permisos, regla de compartición u otro). Revisar qué configuración existente se puede reutilizar y si hacen falta cambios de metadatos o asignaciones por ambiente. Para cada asignación necesaria, indicar destinatarios, ambiente, responsable y momento de ejecución. Si el acceso existente es suficiente o el componente carece de controles de acceso aplicables, registrar el motivo.
+Registrar en `work-plan.md` para una feature o en `definition.md` para un hotfix el nombre API del componente, los destinatarios, el acceso mínimo requerido y el mecanismo concreto con su nombre cuando corresponda (perfil, conjunto de permisos, grupo de conjuntos de permisos, regla de compartición u otro). Revisar qué configuración existente se puede reutilizar y si hacen falta cambios de metadatos o asignaciones por ambiente. Para cada asignación necesaria, indicar destinatarios, ambiente, responsable y momento de ejecución. Si el acceso existente es suficiente o el componente carece de controles de acceso aplicables, registrar el motivo.
 
-Incluir como subtareas los cambios de acceso y sus dependencias, y agregar criterios de aceptación que comprueben el uso efectivo por un destinatario representativo y las restricciones pertinentes. Si faltan destinatarios o niveles de acceso y la configuración existente no permite determinarlos, resolver la decisión con el usuario antes de aprobar el alcance afectado.
+Incluir los cambios de acceso y sus dependencias como subtareas en una feature o en el alcance de un hotfix. Agregar criterios de aceptación que comprueben el uso efectivo por un destinatario representativo y las restricciones pertinentes. Si faltan destinatarios o niveles de acceso y la configuración existente no permite determinarlos, resolver la decisión con el usuario antes de aprobar el alcance afectado.
 
 ## Documentación de la feature
 

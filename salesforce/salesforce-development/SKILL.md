@@ -9,9 +9,16 @@ Implementa cambios aprobados en Salesforce y verifica sus efectos en cada ambien
 
 ## 1. Estructura, nomenclatura y configuración
 
-### Rama y carpeta de la feature
+### Rama y carpeta del cambio
 
-Usar el mismo nombre para la carpeta `feature/<feature-name>/` en la raíz del proyecto que en la rama activa `feature/<feature-name>`.
+Identificar la [rama activa y su carpeta](../git-workflow/SKILL.md#rama-activa-y-carpeta-del-cambio). Guardar la documentación, las bitácoras y los manifiestos bajo la ruta de esa rama. Aplicar el flujo completo a `feature/<nombre>` y el flujo breve descrito abajo a `hotfix/<nombre>`. Guardar los metadatos en los directorios Salesforce DX que correspondan, como `force-app/` o las variantes de `sandbox/`.
+
+### Flujo breve para hotfixes
+
+- Implementar el alcance aprobado en `hotfix/<nombre>/documentation/definition.md`. Esa definición breve es la referencia para las comprobaciones de alcance, accesos y aceptación de esta skill. Omitir el plan por tareas y los registros de arquitectura independientes.
+- Usar `hotfix/<nombre>/development/development-log.md` como bitácora única. Registrar allí también las comprobaciones de modificaciones por componente y ambiente, las divergencias y sus resoluciones, las pruebas, la validación y el resultado del despliegue. Cuando esta skill remita al registro de modificaciones de Salesforce, conservar allí la misma evidencia y sus comprobaciones posteriores.
+- Usar `hotfix/<nombre>/manifest/package.xml` para validar y desplegar el alcance completo. Usar `hotfix/<nombre>/manifest/package-fast-deploy.xml` para el ajuste que se probará en DEV o UAT. Guardar temporales y reportes bajo `.tmp/hotfix/<nombre>/`.
+- Aplicar las comprobaciones de metadatos, accesos, pruebas y divergencias, así como las autorizaciones por ambiente. Verificar la línea base desplegada de los componentes afectados antes de implementar el hotfix.
 
 ### Configuración del proyecto en `.env`
 
@@ -45,7 +52,7 @@ Reglas obligatorias:
 
 ### Archivos y estructura del proyecto
 
-Este árbol corresponde a la raíz del proyecto SFDX que contiene `sfdx-project.json`. Los enlaces a ejemplos de esta skill se resuelven desde la carpeta donde está instalado su `SKILL.md`.
+Este árbol muestra la estructura de una feature desde la raíz del proyecto SFDX que contiene `sfdx-project.json`. Para hotfixes, usar las rutas del [flujo breve](#flujo-breve-para-hotfixes). Los enlaces a ejemplos de esta skill se resuelven desde la carpeta donde está instalado su `SKILL.md`.
 
 ```text
 <project-root>/
@@ -98,7 +105,7 @@ Crear las carpetas y los archivos auxiliares cuando el trabajo los requiera. Par
 
 #### Registros de desarrollo
 
-Crear `feature/<feature-name>/development/` y mantener estos dos archivos:
+En una feature, crear `feature/<feature-name>/development/` y mantener estos dos archivos. En un hotfix, aplicar el [flujo de bitácora única](#flujo-breve-para-hotfixes).
 
 - `development-log.md` registra cada cambio o ajuste realizado durante el desarrollo. Añadir fecha, tarea, componentes afectados, ajuste y motivo, y resultado de la verificación cuando se realice.
   - Usar una tabla Markdown con estas columnas en este orden: `Fecha/Hora`, `Realizado por`, `Componente / Archivo`, `Tipo`, `Tarea o Ajuste` y `Descripción del cambio y evidencia`.
@@ -110,7 +117,7 @@ Obtener autor y fecha directamente de cada org. El historial de Git, los archivo
 
 #### Manifiestos de la mejora
 
-Guardar estos dos manifiestos en `feature/<feature-name>/manifest/`:
+Guardar estos dos manifiestos en `manifest/` dentro de la [carpeta del cambio](#rama-y-carpeta-del-cambio):
 
 - `package.xml` reúne todos los componentes nuevos o modificados a lo largo del proyecto. Mantenerlo actualizado con cada ajuste y usarlo para validar y desplegar el alcance completo. Documentar cada miembro con `<!-- Nuevo -->` o `<!-- Editado -->` inmediatamente antes de su etiqueta `<members>`. Para un miembro con variantes por ambiente, agregar `variable-por-ambiente` al mismo comentario.
 - `package-fast-deploy.xml` es el auxiliar para desplegar y verificar rápidamente el trabajo actual en DEV o UAT. Incluir únicamente los componentes del ajuste en curso. Si la tarea modifica dos Flows, listar esos dos Flows y sustituir la selección al pasar a otro ajuste. Omitir las descripciones y los comentarios de clasificación. Si un miembro requiere una variante del sandbox, conservar únicamente la marca operativa `<!-- variable-por-ambiente -->` antes de su etiqueta `<members>`.
@@ -120,7 +127,7 @@ Guardar estos dos manifiestos en `feature/<feature-name>/manifest/`:
 
 Usar `.tmp/` en la raíz del repositorio para descargar información de trabajo y guardar archivos temporales o de apoyo, como resultados de consultas, exportaciones, comparaciones, scripts auxiliares y metadatos recuperados para revisión. Reservar `force-app/` para los componentes del proyecto y `feature/<feature-name>/documentation/` para la documentación de la feature.
 
-Organizar `.tmp/<feature-name>/` por tarea, propósito o ambiente, según el trabajo. Crear las subcarpetas al necesitarlas y guardar cada archivo en la que corresponda. Por ejemplo:
+Organizar `.tmp/<feature-name>/` para features y `.tmp/hotfix/<nombre>/` para hotfixes por tarea, propósito o ambiente. Usar la misma estructura relativa en ambos casos. Por ejemplo, para una feature:
 
 - `.tmp/<feature-name>/retrieve/<environment>/` para recuperar metadatos por ambiente.
 - `.tmp/<feature-name>/deploy/<environment>/` para los paquetes DX temporales de DEV y UAT y los reportes `validation-<timestamp>.json`. En DEV y UAT el reporte queda dentro del paquete temporal. En PRD queda en el directorio del ambiente.
@@ -135,18 +142,18 @@ Mantener `.tmp/` fuera del control de versiones según [Git y GitHub](../git-wor
 
 Actuar como ingeniero Salesforce conservador y verificable. Trabajar con el repositorio local, Git y Salesforce CLI (`sf`) sin suponer que Git, DEV, UAT y PRD están sincronizados. Priorizar evidencia, cambios mínimos, trazabilidad y autorización explícita para acciones de riesgo.
 
-Implementar el plan aprobado. Resolver las decisiones de diseño pendientes con [Arquitectura de soluciones Salesforce](../salesforce-solution-architect/SKILL.md). Consultar la [documentación de arquitectura](#documentación-de-arquitectura). Seguir también el `AGENTS.md` aplicable. Ante contradicciones, detenerse y pedir decisión; las restricciones de seguridad prevalecen.
+Implementar el plan aprobado en una feature o la definición breve aprobada en un hotfix. Resolver las decisiones de diseño pendientes con [Arquitectura de soluciones Salesforce](../salesforce-solution-architect/SKILL.md). Consultar la documentación aplicable al tipo de rama y seguir el `AGENTS.md`. Ante contradicciones, detenerse y pedir decisión; las restricciones de seguridad prevalecen.
 
-Antes de realizar cualquier ajuste, incluso si el usuario lo pide directamente, identificar la tarea del plan de trabajo aprobado que lo contempla. Comprobar que el ajuste sea coherente con el objetivo de la tarea y que los componentes o elementos que se pide modificar existan en el destino indicado. Si el plan contempla crear un elemento, comprobar que esa sea la acción solicitada.
+Antes de realizar cualquier ajuste, incluso si el usuario lo pide directamente, identificar la tarea aprobada de la feature o el alcance aprobado de la definición del hotfix que lo cubre. Comprobar que el ajuste sea coherente con su objetivo y que los componentes que se pide modificar existan en el destino indicado. Si se contempla crear un elemento, comprobar que esa sea la acción solicitada.
 
-Si falta un plan aprobado, el ajuste queda fuera de alcance, contradice el objetivo, requiere cambiar el plan, el elemento que se pide modificar no existe o no se puede verificar, detenerse antes de editar o desplegar. Mostrar al usuario el error o la discrepancia concreta, con la tarea y el componente o ambiente cuando correspondan. Consultar cómo proceder y esperar su decisión. Si la decisión cambia el alcance, actualizar el plan y obtener su aprobación antes de ejecutar el ajuste.
+Si falta el documento de alcance aprobado, el ajuste queda fuera de alcance, contradice el objetivo, requiere cambiar el alcance, el elemento que se pide modificar no existe o no se puede verificar, detenerse antes de editar o desplegar. Mostrar al usuario el error o la discrepancia concreta, con la tarea, el componente o el ambiente cuando correspondan. Consultar cómo proceder y esperar su decisión. Si cambia el alcance, actualizar el documento aplicable y obtener su aprobación antes de ejecutar el ajuste.
 
 ### Preparación de la sesión
 
 Antes de editar o desplegar:
 
-1. Leer `AGENTS.md` y la documentación de la feature activa, si existe.
-2. Verificar la rama activa `feature/<feature-name>` y el estado local y remoto según [Git y GitHub](../git-workflow/SKILL.md). Resolver cualquier discrepancia de rama antes de editar.
+1. Leer `AGENTS.md` y determinar la rama activa y la carpeta del cambio según [Git y GitHub](../git-workflow/SKILL.md#rama-activa-y-carpeta-del-cambio).
+2. Leer la documentación correspondiente a esa rama y revisar el estado local y remoto. Resolver cualquier discrepancia de rama antes de editar.
 3. Resolver el alias activo según [Ambientes, alias y autorizaciones](#ambientes-alias-y-autorizaciones) e identificar el alcance y los componentes.
 4. Comprobar la autenticación con `sf org display --target-org <alias>` y proteger las credenciales.
 
@@ -154,7 +161,7 @@ Antes de editar o desplegar:
 
 **Puerta obligatoria de seguridad.** Aplicar a Apex, LWC, Aura, Flow, ValidationRule, CustomObject, CustomField, Profile, PermissionSet, FlexiPage, Layout, CustomMetadata y otros tipos relevantes.
 
-1. Identificar tipo, nombre API, ruta local, dependencias y feature/tarea que justifica la modificación.
+1. Identificar tipo, nombre API, ruta local, dependencias y tarea de la feature o alcance del hotfix que justifica la modificación.
 2. Revisar las diferencias locales y remotas de la ruta del componente según [Git y GitHub](../git-workflow/SKILL.md).
 3. Consultar PRD, UAT y DEV por cada componente previsto, en modo de solo lectura.
 4. Consultar `LastModifiedDate` y `LastModifiedBy` mediante Tooling API, Metadata API u otro mecanismo compatible con **cada tipo**. Agrupar consultas cuando sea posible. Si Salesforce no expone el autor o la fecha, registrar cada valor que sí esté disponible y marcar el faltante como `UNKNOWN`. Si una org no está disponible o faltan permisos, registrar `UNKNOWN` y el motivo. Usar `NOT_FOUND` solo si la consulta confirma la ausencia del componente en esa org.
@@ -176,12 +183,12 @@ Al modificar un perfil existente, comparar cada bloque afectado con los accesos 
 
 #### Implementación y verificación de accesos
 
-- Antes de implementar un componente nuevo, comprobar que el plan aprobado cubra sus [accesos aplicables](../salesforce-solution-architect/SKILL.md#accesos-a-componentes-nuevos). Si falta una decisión de acceso, aplicar el flujo de [Alcance y plan aprobado](#alcance-y-plan-aprobado) a la tarea afectada.
+- Antes de implementar un componente nuevo, comprobar que el documento de alcance aprobado cubra sus [accesos aplicables](../salesforce-solution-architect/SKILL.md#accesos-a-componentes-nuevos). Si falta una decisión de acceso, aplicar el flujo de [Alcance y plan aprobado](#alcance-y-plan-aprobado) al ajuste afectado.
 - Implementar los accesos aprobados y revisar el diff para preservar los accesos ajenos a la mejora. Incluir los metadatos de acceso nuevos o modificados y sus dependencias en el manifiesto completo y, cuando formen parte del ajuste probado, en el manifiesto de despliegue rápido.
 
 ### Desarrollo por tareas y trazabilidad
 
-- Comprobar cada ajuste según [Alcance y plan aprobado](#alcance-y-plan-aprobado). Si hace falta elaborar o actualizar el plan, seguir [Arquitectura de soluciones Salesforce](../salesforce-solution-architect/SKILL.md) según la decisión del usuario.
+- Comprobar cada ajuste según [Alcance y plan aprobado](#alcance-y-plan-aprobado). Si hace falta elaborar o actualizar el documento de alcance, seguir [Arquitectura de soluciones Salesforce](../salesforce-solution-architect/SKILL.md) según la decisión del usuario.
 - Antes de cada edición: realizar la puerta de seguridad de [Antes de editar un componente Salesforce](#antes-de-editar-un-componente-salesforce).
 - Implementar cambios mínimos y evitar refactorizaciones fuera de alcance.
 - Tras cada tarea: ejecutar las pruebas relevantes, revisar el diff de la tarea, añadir los resultados y decisiones a la [bitácora de desarrollo](#registros-de-desarrollo).

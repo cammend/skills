@@ -4,6 +4,7 @@
 
 | Para hacer esto | Usa |
 | --- | --- |
+| Crear la rama y los archivos iniciales de una feature o un hotfix | [create-change.js](#crear-una-feature-o-un-hotfix) |
 | Descargar variantes de metadatos desde DEV o UAT | [retrieve-by-sandbox.js](#descargar-variantes-de-un-sandbox) |
 | Validar la mejora completa y ejecutar sus pruebas Apex | [validate.js](#validar-la-mejora-completa) |
 | Aplicar un ajuste puntual en DEV o UAT | [fast-deploy.js](#desplegar-un-ajuste-puntual) |
@@ -24,7 +25,21 @@ SF_VALIDATION_TEST_CLASS=RevisionCotizacionFunctionalTest
 
 `SF_PROJECT_NAME` es el nombre base, sin el sufijo de ambiente. `SF_ENV` puede ser `dev`, `uat` o `prd`, según el script. En el ejemplo, el alias es `autos-dev`. `SF_VALIDATION_TEST_CLASS` solo se usa si el manifiesto de validación no incluye clases Apex de prueba. Si la necesitas, usa el nombre API de una clase de prueba que exista en la org destino.
 
-Para los comandos que reciben el nombre de la mejora, los ejemplos usan `mi-mejora`. Si estás en la rama `feature/mi-mejora`, puedes omitir ese argumento. Los manifiestos se buscan en `feature/mi-mejora/manifest/`.
+Si omites el argumento, los scripts usan la rama activa como ruta de trabajo. Por ejemplo, `feature/mi-mejora` busca manifiestos en `feature/mi-mejora/manifest/` y `hotfix/permisos-casos` en `hotfix/permisos-casos/manifest/`. Puedes indicar la rama completa como argumento. El nombre corto `mi-mejora` sigue apuntando a `feature/mi-mejora`.
+
+## Crear una feature o un hotfix
+
+```bash
+node scripts/node/create-change.js feature mejoras-sv
+node scripts/node/create-change.js hotfix permisos-casos
+```
+
+El comando parte de la rama local `main`, crea y activa la rama solicitada e inicializa la carpeta con el mismo nombre. Verifica antes que `main` corresponda a la base que quieres usar. El script requiere que los archivos rastreados estén limpios y que `sfdx-project.json` de `main` declare `sourceApiVersion`. Los manifiestos usan esa versión y quedan listos para agregar los componentes del cambio.
+
+- `feature/<nombre>/` incluye la definición, el análisis, el plan de trabajo, la bitácora de decisiones, las dos bitácoras de desarrollo y los manifiestos `package.xml` y `package-fast-deploy.xml`.
+- `hotfix/<nombre>/` incluye `documentation/definition.md`, `development/development-log.md` y los manifiestos `package.xml` y `package-fast-deploy.xml` en `manifest/`.
+
+Los archivos se crean en el árbol de trabajo para que puedas revisarlos y completarlos antes de hacer commit.
 
 ## Descargar variantes de un sandbox
 
@@ -53,7 +68,7 @@ Los archivos existentes pueden sobrescribirse. Revisa las modificaciones con `gi
 node scripts/node/validate.js mi-mejora
 ```
 
-Usa `feature/mi-mejora/manifest/package.xml` y el alias de `.env`. En DEV y UAT prepara un paquete temporal con las variantes del ambiente. En PRD usa el proyecto raíz y requiere autorización explícita incluso para validar.
+Usa `manifest/package.xml` de la rama seleccionada y el alias de `.env`. En DEV y UAT prepara un paquete temporal con las variantes del ambiente. En PRD usa el proyecto raíz y requiere autorización explícita incluso para validar. Los reportes del hotfix se guardan en `.tmp/hotfix/<nombre>/deploy/<ambiente>/`.
 
 Revisa el destino, el manifiesto y las pruebas que muestra el script. Presiona Enter para confirmar o Ctrl+C para cancelar. El comando ejecuta una validación con pruebas Apex especificadas. Busca el resultado y el identificador de validación en el reporte JSON bajo `.tmp/mi-mejora/deploy/<ambiente>/`. Si corresponde aplicar la mejora, Quick Deploy es una operación posterior que usa una validación exitosa de la misma org.
 
@@ -63,7 +78,7 @@ Revisa el destino, el manifiesto y las pruebas que muestra el script. Presiona E
 node scripts/node/fast-deploy.js mi-mejora
 ```
 
-Usa `feature/mi-mejora/manifest/package-fast-deploy.xml` con los componentes del ajuste aprobado. Utiliza `SF_ENV=dev` o `SF_ENV=uat`. Para UAT, obtén aprobación explícita del alcance y destino.
+Para features y hotfixes, usa `manifest/package-fast-deploy.xml` de la rama seleccionada con los componentes del ajuste aprobado. Si un hotfix existente aún carece de ese archivo, créalo con los componentes que quieras probar. Utiliza `SF_ENV=dev` o `SF_ENV=uat`. Para UAT, obtén aprobación explícita del alcance y destino.
 
 El script comprueba que la org sea un sandbox, muestra el comando y espera Enter. Ctrl+C cancela. El despliegue aplica cambios con `NoTestRun`. Si el alcance y el destino ya están autorizados, puedes pasar `--yes` para omitir la confirmación interactiva.
 

@@ -1,11 +1,11 @@
 /**
  * Aplica un despliegue puntual en DEV o UAT con NoTestRun.
  *
- * node fast-deploy.js [feature-name] [--yes]
+ * node fast-deploy.js [rama-o-feature] [--yes]
  *
  * Ejecutar desde la raíz del proyecto Salesforce. Si se omite el nombre,
- * se obtiene de la rama feature/<feature-name>. Lee SF_PROJECT_NAME y SF_ENV del
- * .env. Usa clone-project.js para preparar package-fast-deploy.xml y
+ * se usa la rama activa feature/<nombre> o hotfix/<nombre>. Lee SF_PROJECT_NAME y SF_ENV del
+ * .env. Usa clone-project.js para preparar el manifiesto correspondiente y
  * consulta Organization.IsSandbox antes de iniciar el despliegue.
  *
  * Muestra el destino, manifiesto y comando. Enter confirma y Ctrl+C cancela.
@@ -19,7 +19,7 @@ const { readFile, realpath } = require('node:fs/promises');
 const { join } = require('node:path');
 const { createInterface } = require('node:readline');
 const { parseArgs, parseEnv } = require('node:util');
-const { resolveFeature } = require('./clone-project.js');
+const { resolveChangePath } = require('./clone-project.js');
 
 function confirmDeployment() {
   return new Promise(resolve => {
@@ -39,7 +39,7 @@ function confirmDeployment() {
   });
 }
 
-async function deploy(feature, skipConfirmation) {
+async function deploy(changePath, skipConfirmation) {
   const root = await realpath(process.cwd());
   const { SF_PROJECT_NAME: name, SF_ENV: environment } = parseEnv(
     await readFile(join(root, '.env'), 'utf8'),
@@ -52,7 +52,7 @@ async function deploy(feature, skipConfirmation) {
   }
   const targetOrg = `${name}-${environment}`;
   const preparer = join(__dirname, 'clone-project.js');
-  const preparation = spawnSync(process.execPath, [preparer, feature, root, '--deploy-rapido'], {
+  const preparation = spawnSync(process.execPath, [preparer, changePath, root, '--deploy-rapido'], {
     cwd: root,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
@@ -82,7 +82,7 @@ async function deploy(feature, skipConfirmation) {
   ];
   const command = ['sf', ...args].map(value => /\s/.test(value) ? `"${value}"` : value);
   console.error('\nVista previa de despliegue directo');
-  console.error(`  Mejora     ${feature}`);
+  console.error(`  Cambio     ${changePath}`);
   console.error(`  Ambiente   ${environment.toUpperCase()}`);
   console.error(`  Org        ${targetOrg}`);
   console.error(`  Proyecto   ${prepared.directory}`);
@@ -108,9 +108,9 @@ async function main() {
       allowPositionals: true,
     });
     if (positionals.length > 1) {
-      throw new Error('Uso: node fast-deploy.js [mejora] [--yes]');
+      throw new Error('Uso: node fast-deploy.js [rama-o-feature] [--yes]');
     }
-    await deploy(resolveFeature(positionals[0]), values.yes);
+    await deploy(resolveChangePath(positionals[0]), values.yes);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

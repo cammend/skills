@@ -2,16 +2,17 @@
  * Prepara un proyecto DX temporal para DEV o UAT con los miembros del manifiesto
  * y sus variantes por ambiente. Usa SF CLI para conversiones locales.
  *
- * node clone-project.js [feature-name] [project-root]
- * node clone-project.js <feature-name> <project-root> --deploy-rapido
+ * node clone-project.js [rama-o-feature] [project-root]
+ * node clone-project.js <rama-o-feature> <project-root> --deploy-rapido
  * node clone-project.js --resolver-ruta <archivo> [carpeta-de-búsqueda]
  *
  * La raíz predeterminada es el directorio actual. Si se omite el nombre,
- * se obtiene de la rama feature/<feature-name> en esa raíz. La preparación lee
+ * se usa la rama activa feature/<nombre> o hotfix/<nombre>. La preparación lee
  * SF_PROJECT_NAME y SF_ENV del .env, sfdx-project.json y package.xml.
- * El modo --deploy-rapido lee package-fast-deploy.xml en su lugar.
+ * El modo --deploy-rapido usa package-fast-deploy.xml en la carpeta de la rama.
  *
- * Crea una carpeta con prefijo package- en .tmp/<feature-name>/deploy/<environment>/
+ * Crea una carpeta con prefijo package- en .tmp/<nombre>/deploy/<ambiente>/
+ * para features o en .tmp/hotfix/<nombre>/deploy/<ambiente>/ para hotfixes
  * y devuelve
  * por stdout un JSON con directory, manifest y targetOrg. La tabla de orígenes
  * sale por stderr. Si falla la preparación, elimina el paquete parcial.
@@ -187,7 +188,7 @@ async function resolveLocalPaths(fileName, searchDir) {
   return result.stdout.split('\0').filter(Boolean);
 }
 
-async function prepare(root, feature, manifestName) {
+async function prepare(root, changePath, manifestName) {
   const settings = parseEnv(await readFile(join(root, '.env'), 'utf8'));
   const projectName = settings.SF_PROJECT_NAME;
   const environment = settings.SF_ENV;
@@ -198,7 +199,7 @@ async function prepare(root, feature, manifestName) {
     throw new Error('SF_ENV debe ser dev o uat. Para PRD se usa el proyecto raíz.');
   }
 
-  const manifest = await readFile(join(root, 'feature', feature, 'manifest', manifestName), 'utf8');
+  const manifest = await readFile(join(root, changePath, 'manifest', manifestName), 'utf8');
   const { version, components } = parseManifest(manifest);
   if (!components.length) throw new Error('El manifiesto está vacío.');
   const project = JSON.parse(await readFile(join(root, 'sfdx-project.json'), 'utf8'));
@@ -219,7 +220,7 @@ async function prepare(root, feature, manifestName) {
     copies.push({ source, relative });
   }
 
-  const workDir = join(root, '.tmp', feature, 'deploy', environment);
+  const workDir = join(root, '.tmp', changePath.replace(/^feature\//, ''), 'deploy', environment);
   await mkdir(workDir, { recursive: true });
   const directory = await mkdtemp(join(workDir, 'package-'));
   try {
@@ -255,22 +256,21 @@ async function prepare(root, feature, manifestName) {
   }
 }
 
-function resolveFeature(explicitName, root = process.cwd()) {
+function resolveChangePath(explicitName, root = process.cwd()) {
+  const branchPattern = /^(?:feature|hotfix)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
   if (explicitName !== undefined) {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(explicitName)) {
-      throw new Error('El nombre de la mejora debe usar minúsculas, números y guiones.');
-    }
-    return explicitName;
+    if (branchPattern.test(explicitName)) return explicitName;
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(explicitName)) return `feature/${explicitName}`;
+    throw new Error('Indica feature/<nombre>, hotfix/<nombre> o el nombre de una feature. Usa minúsculas, números y guiones.');
   }
 
   const git = spawnSync('git', ['branch', '--show-current'], { cwd: root, encoding: 'utf8' });
   if (git.error) throw git.error;
   const branch = git.stdout?.trim() ?? '';
-  const match = /^feature\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(branch);
-  if (git.status !== 0 || !match) {
-    throw new Error(`Indica la mejora como argumento o ejecuta desde una rama feature/<feature-name>. Rama: ${branch || 'sin rama activa'}.`);
+  if (git.status !== 0 || !branchPattern.test(branch)) {
+    throw new Error(`Indica la rama como argumento o ejecuta desde feature/<nombre> o hotfix/<nombre>. Rama: ${branch || 'sin rama activa'}.`);
   }
-  return match[1];
+  return branch;
 }
 
 async function main() {
@@ -282,13 +282,14 @@ async function main() {
       console.log(JSON.stringify(paths.sort(), null, 2));
     } else if (args.length <= 1 || (args.length === 2 && args[1] === '--deploy-rapido')) {
       const [projectRoot = '.', mode] = args;
-      const manifestName = mode ? 'package-fast-deploy.xml' : 'package.xml';
       const root = await realpath(resolve(projectRoot));
-      const result = await prepare(root, resolveFeature(command, root), manifestName);
+      const changePath = resolveChangePath(command, root);
+      const manifestName = mode ? 'package-fast-deploy.xml' : 'package.xml';
+      const result = await prepare(root, changePath, manifestName);
       console.log(JSON.stringify(result, null, 2));
     } else {
       const script = basename(process.argv[1]);
-      throw new Error(`Uso: node ${script} [feature-name] [project-root]
+      throw new Error(`Uso: node ${script} [rama-o-feature] [project-root]
   `
         + `     node ${script} --resolver-ruta <archivo> [carpeta-de-búsqueda]`);
     }
@@ -298,6 +299,6 @@ async function main() {
   }
 }
 
-module.exports = { resolveFeature };
+module.exports = { resolveChangePath };
 
 if (require.main === module) main();

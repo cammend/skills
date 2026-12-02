@@ -1,11 +1,11 @@
 /**
  * Valida el manifiesto completo de una mejora con RunSpecifiedTests.
  *
- * node validate.js [feature-name]
+ * node validate.js [rama-o-feature]
  *
  * Ejecutar desde la raíz del proyecto Salesforce. Si se omite el nombre,
- * se obtiene de la rama feature/<feature-name>. Lee SF_PROJECT_NAME y SF_ENV del
- * .env y toma feature/<feature-name>/manifest/package.xml. Para DEV y UAT prepara
+ * se usa la rama activa feature/<nombre> o hotfix/<nombre>. Lee SF_PROJECT_NAME y SF_ENV del
+ * .env y toma manifest/package.xml bajo la ruta correspondiente. Para DEV y UAT prepara
  * un paquete con clone-project.js. Para PRD usa el proyecto raíz.
  *
  * Detecta clases de prueba Apex del manifiesto. Si no hay ninguna, requiere
@@ -13,7 +13,8 @@
  * Muestra el destino, manifiesto, pruebas y comando. Enter inicia la validación
  * y Ctrl+C cancela. Validar en PRD requiere autorización previa.
  *
- * Guarda la respuesta JSON de SF CLI bajo .tmp/<feature-name>/deploy/<environment>/,
+ * Guarda la respuesta JSON de SF CLI bajo .tmp/<nombre>/deploy/<ambiente>/
+ * o .tmp/hotfix/<nombre>/deploy/<ambiente>/,
  * dentro del paquete preparado cuando corresponde. Emite un resumen JSON
  * con targetOrg, tests, report, jobId y status. No aplica Quick Deploy.
  */
@@ -23,7 +24,7 @@ const { mkdir, readFile, realpath, writeFile } = require('node:fs/promises');
 const { basename, dirname, join } = require('node:path');
 const { createInterface } = require('node:readline');
 const { parseEnv } = require('node:util');
-const { resolveFeature } = require('./clone-project.js');
+const { resolveChangePath } = require('./clone-project.js');
 
 const { XMLParser, XMLValidator } = require('fast-xml-parser');
 
@@ -72,7 +73,7 @@ function confirmValidation() {
   });
 }
 
-async function validate(feature) {
+async function validate(changePath) {
   const root = await realpath(process.cwd());
   const {
     SF_PROJECT_NAME: name,
@@ -88,13 +89,13 @@ async function validate(feature) {
 
   const targetOrg = `${name}-${environment}`;
   const production = environment === 'prd';
-  const originalManifest = join(root, 'feature', feature, 'manifest', 'package.xml');
+  const originalManifest = join(root, changePath, 'manifest', 'package.xml');
   let project = root;
   let manifest = originalManifest;
-  const outputDir = join(root, '.tmp', feature, 'deploy', environment);
+  const outputDir = join(root, '.tmp', changePath.replace(/^feature\//, ''), 'deploy', environment);
   if (!production) {
     const preparer = join(__dirname, 'clone-project.js');
-    const preparation = spawnSync(process.execPath, [preparer, feature, root], {
+    const preparation = spawnSync(process.execPath, [preparer, changePath, root], {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'inherit'],
@@ -128,7 +129,7 @@ async function validate(feature) {
   ];
   const command = ['sf', ...args].map(value => /\s/.test(value) ? `"${value}"` : value);
   console.error('\nVista previa de validación');
-  console.error(`  Mejora     ${feature}`);
+  console.error(`  Cambio     ${changePath}`);
   console.error(`  Ambiente   ${environment.toUpperCase()}`);
   console.error(`  Org        ${targetOrg}`);
   console.error(`  Proyecto   ${project}`);
@@ -160,11 +161,11 @@ async function validate(feature) {
 
 async function main() {
   try {
-    const [, , feature, ...extra] = process.argv;
+    const [, , change, ...extra] = process.argv;
     if (extra.length) {
-      throw new Error('Uso: node validate.js [mejora]');
+      throw new Error('Uso: node validate.js [rama-o-feature]');
     }
-    await validate(resolveFeature(feature));
+    await validate(resolveChangePath(change));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

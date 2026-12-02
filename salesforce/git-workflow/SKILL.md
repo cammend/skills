@@ -17,8 +17,15 @@ Trabajar en Linux y Windows, evitando comandos dependientes del shell cuando exi
 
 - En proyectos Salesforce, `main` representa la línea base de producción (PRD). Verificar por separado el estado de la org.
 - Las features se desarrollan en ramas `feature/<nombre>` (por ejemplo, `feature/mejoras-sv`).
+- Los hotfixes son correcciones independientes de PRD y se desarrollan en ramas `hotfix/<nombre>` desde la línea base de producción verificada.
 - Mantener `.env` y credenciales fuera de Git. Verificar que `.env`, credenciales y `.tmp/` queden fuera de los cambios preparados antes de hacer commit.
 - No mezclar cambios de otras features en commits de la feature actual.
+
+### Rama activa y carpeta del cambio
+
+Desde la raíz del proyecto Salesforce DX, consultar `git branch --show-current` antes de escribir archivos de un cambio. Usar la rama completa como ruta relativa a esa raíz: `feature/<nombre>/` o `hotfix/<nombre>/`. Si la rama corresponde a otro cambio, es `main`, pertenece a otro tipo o HEAD está separado, resolver la rama de trabajo antes de escribir los archivos del cambio. Mantener la revisión y las autorizaciones de esta skill al crear o cambiar de rama.
+
+Para iniciar un cambio autorizado desde `main` local, usar `node scripts/node/create-change.js <feature|hotfix> <nombre>` desde la raíz SFDX. Antes de iniciar un hotfix, comprobar que la base corresponda a la versión desplegada en PRD para los componentes afectados.
 
 ## Nombres de archivos y carpetas
 
