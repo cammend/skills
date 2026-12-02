@@ -174,6 +174,11 @@ Incluir en cada archivo `.profile-meta.xml` de la mejora únicamente las entrada
 
 Al modificar un perfil existente, comparar cada bloque afectado con los accesos del destino. Revisar los valores `false` requeridos por el formato para evitar que deshabiliten permisos vigentes. Si una entrada pudiera quitar un acceso existente, resolver la diferencia antes de desplegar. Incluir en el [manifiesto completo](#manifiestos-de-la-mejora) los perfiles afectados y los componentes de la mejora a los que se concede acceso. En la validación previa al despliegue, comprobar el alcance del XML y que el cambio preserve los permisos existentes.
 
+#### Implementación y verificación de accesos
+
+- Antes de implementar un componente nuevo, comprobar que el plan aprobado cubra sus [accesos aplicables](../salesforce-solution-architect/SKILL.md#accesos-a-componentes-nuevos). Si falta una decisión de acceso, aplicar el flujo de [Alcance y plan aprobado](#alcance-y-plan-aprobado) a la tarea afectada.
+- Implementar los accesos aprobados y revisar el diff para preservar los accesos ajenos a la mejora. Incluir los metadatos de acceso nuevos o modificados y sus dependencias en el manifiesto completo y, cuando formen parte del ajuste probado, en el manifiesto de despliegue rápido.
+
 ### Desarrollo por tareas y trazabilidad
 
 - Comprobar cada ajuste según [Alcance y plan aprobado](#alcance-y-plan-aprobado). Si hace falta elaborar o actualizar el plan, seguir [Arquitectura de soluciones Salesforce](../salesforce-solution-architect/SKILL.md) según la decisión del usuario.
@@ -272,7 +277,7 @@ Antes de desplegar:
 4. Revisar el [manifiesto completo](#manifiestos-de-la-mejora) y sus dependencias. Confirmar que incluya todos los componentes nuevos o editados de la mejora, con su clasificación, y excluir metadatos ajenos a la feature.
 5. Revisar especialmente Profile, PermissionSet, Flow, CustomObject, Layout y CustomMetadata por su alcance y particularidades de despliegue.
 6. Validar compilación y Apex Tests aplicables. Reportar clases ejecutadas, éxitos, fallos, bloqueos y cobertura cuando corresponda.
-7. Evaluar cambios destructivos, activación de Flows, usuarios referenciados, accesos y diferencias de configuración por ambiente.
+7. Evaluar cambios destructivos, activación de Flows, usuarios referenciados y diferencias de configuración por ambiente. Verificar los [accesos previstos](#implementación-y-verificación-de-accesos), incluidas las asignaciones en el destino.
 8. Mostrar un resumen de riesgos y verificar la autorización según el ambiente y el alcance descritos en [Ambientes, alias y autorizaciones](#ambientes-alias-y-autorizaciones).
 9. Tras un deployment autorizado, comprobar el resultado, actualizar la [bitácora de desarrollo](#registros-de-desarrollo) y volver a consultar los componentes en la org de destino. Añadir el autor y la fecha observados al [registro de modificaciones de Salesforce](#registros-de-desarrollo) y conservar las entradas iniciales.
 

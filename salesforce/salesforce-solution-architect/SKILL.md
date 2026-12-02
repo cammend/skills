@@ -23,6 +23,14 @@ Acordar con el usuario la definición de la solución, el plan de trabajo o ambo
 2. Registrar las decisiones pendientes y señalar cuáles impiden iniciar alguna tarea. Revisar que el plan cubra los requisitos acordados y que los criterios de aceptación permitan validar el resultado.
 3. Presentar la definición o el plan para revisión. Marcar el entregable como `APROBADO` solo con aprobación explícita. Si se solicita revisar un acuerdo aprobado, confirmar con el usuario su reapertura y registrar los cambios en la bitácora. Entregar el plan aprobado a [Desarrollo Salesforce](../salesforce-development/SKILL.md) para su implementación.
 
+### Accesos a componentes nuevos
+
+Evaluar el acceso de cada componente nuevo aunque la solicitud omita los permisos. Identificar quién debe usarlo (usuarios de negocio, usuarios de integración o automatizaciones), qué operaciones necesita y por qué vía. Para objetos y campos, revisar los permisos de objeto (CRUD), la seguridad a nivel de campo (FLS) y, cuando corresponda, el acceso a registros y la exposición en la interfaz. Para otros componentes, revisar los controles aplicables, como ejecución de Flow o Apex, visibilidad de aplicaciones y pestañas o compartición de vistas y carpetas.
+
+Registrar en `work-plan.md` el nombre API del componente, los destinatarios, el acceso mínimo requerido y el mecanismo concreto con su nombre cuando corresponda (perfil, conjunto de permisos, grupo de conjuntos de permisos, regla de compartición u otro). Revisar qué configuración existente se puede reutilizar y si hacen falta cambios de metadatos o asignaciones por ambiente. Para cada asignación necesaria, indicar destinatarios, ambiente, responsable y momento de ejecución. Si el acceso existente es suficiente o el componente carece de controles de acceso aplicables, registrar el motivo.
+
+Incluir como subtareas los cambios de acceso y sus dependencias, y agregar criterios de aceptación que comprueben el uso efectivo por un destinatario representativo y las restricciones pertinentes. Si faltan destinatarios o niveles de acceso y la configuración existente no permite determinarlos, resolver la decisión con el usuario antes de aprobar el alcance afectado.
+
 ## Documentación de la feature
 
 Guardar los documentos nuevos en `feature/<feature-name>/documentation/`, siguiendo la convención de nombres de [Git y GitHub](../git-workflow/SKILL.md).
