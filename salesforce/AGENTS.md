@@ -1,6 +1,6 @@
-# Proyecto Salesforce DX
+# Instrucciones para asistentes de IA en Salesforce DX
 
-Para trabajar en este proyecto, consulta las skills de Salesforce según la tarea. Identifica cada skill por el campo `name` de su `SKILL.md`.
+Si eres un asistente de IA que trabaja en este proyecto, consulta las skills de Salesforce según la tarea. Identifica cada skill por el campo `name` de su `SKILL.md`.
 
 | Skill | Cuándo usarla |
 | --- | --- |

@@ -5,6 +5,7 @@
 | Para hacer esto | Usa |
 | --- | --- |
 | Crear la rama y los archivos iniciales de una feature o un hotfix | [create-change.js](#crear-una-feature-o-un-hotfix) |
+| Integrar una rama y registrar la sincronización desde PRD | [merge-change.js](#integrar-un-cambio-y-sincronizar-prd) |
 | Descargar variantes de metadatos desde DEV o UAT | [retrieve-by-sandbox.js](#descargar-variantes-de-un-sandbox) |
 | Validar la mejora completa y ejecutar sus pruebas Apex | [validate.js](#validar-la-mejora-completa) |
 | Aplicar un ajuste puntual en DEV o UAT | [fast-deploy.js](#desplegar-un-ajuste-puntual) |
@@ -40,6 +41,26 @@ El comando parte de la rama local `main`, crea y activa la rama solicitada e ini
 - `hotfix/<nombre>/` incluye `documentation/definition.md`, `development/development-log.md` y los manifiestos `package.xml` y `package-fast-deploy.xml` en `manifest/`.
 
 Los archivos se crean en el árbol de trabajo para que puedas revisarlos y completarlos antes de hacer commit.
+
+## Integrar un cambio y sincronizar PRD
+
+Con el árbol limpio y la rama del cambio publicada en `origin`, ejecuta:
+
+```bash
+node scripts/node/merge-change.js feature/mejoras-sv
+```
+
+El script cambia a `main`, actualiza las referencias de `origin`, avanza `main` con fast-forward y aplica squash con `-X theirs`. Si quedan conflictos, resuélvelos, prepara los archivos y copia el comando de commit que imprime el script. El mensaje sigue el formato `Integra feature/mejoras-sv` e incluye la revisión de origen en el cuerpo del commit. Si el squash se completa sin conflictos y trae cambios, el script crea ese commit automáticamente.
+
+Cuando el cambio esté desplegado en PRD, ejecuta el retrieve que muestra la consola. Usa el `manifest/package.xml` de la raíz para abarcar los perfiles y los demás metadatos del proyecto que quieras sincronizar. Incluye en ese manifiesto los componentes cuyos permisos necesitas recuperar junto con los perfiles. Los archivos se descargan directamente al proyecto. Para el alias, el script lee `SF_PROJECT_NAME` de `.env` y usa el sufijo `-prd`. [Perfiles en Metadata API](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-profile.html)
+
+En `main`, revisa los cambios del retrieve y ejecuta:
+
+```bash
+node scripts/node/merge-change.js feature/mejoras-sv --sync-prd
+```
+
+El script prepara los cambios de los directorios definidos en `packageDirectories` de `sfdx-project.json`. Puedes reintentarlo si ya quedaron cambios de esos directorios preparados. Si el índice contiene archivos de otras rutas, el script se detiene para que los revises. Cuando hay cambios que guardar, crea el commit `Sincroniza metadatos desde PRD para feature/mejoras-sv`. Para hotfixes usa la ruta `hotfix/<nombre>` en ambos comandos. Publica `main` después de revisar los commits.
 
 ## Descargar variantes de un sandbox
 

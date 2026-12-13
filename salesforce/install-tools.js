@@ -26,6 +26,7 @@ async function main() {
 
   const development = 'salesforce-development';
   const mappings = [
+    ['README.md', 'README.md'],
     ['AGENTS.md', 'AGENTS.md'],
     ['docs/SCRIPTS.md', 'docs/SCRIPTS.md'],
     [`${development}/.env.example`, '.env.example'],
