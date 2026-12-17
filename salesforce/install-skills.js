@@ -21,7 +21,12 @@ async function main() {
   const base = resolve(destination);
   await mkdir(base, { recursive: true });
   const root = await realpath(base);
-  const skills = ['git-workflow', 'salesforce-development', 'salesforce-solution-architect'];
+  const skills = [
+    'git-workflow',
+    'salesforce-development',
+    'salesforce-solution-architect',
+    'salesforce-technical-documentation',
+  ];
   for (const skill of skills) {
     const source = join(__dirname, skill);
     const target = join(root, skill);

@@ -132,6 +132,7 @@ Organizar `.tmp/<feature-name>/` para features y `.tmp/hotfix/<nombre>/` para ho
 - `.tmp/<feature-name>/retrieve/<environment>/` para recuperar metadatos por ambiente.
 - `.tmp/<feature-name>/deploy/<environment>/` para los paquetes DX temporales de DEV y UAT y los reportes `validation-<timestamp>.json`. En DEV y UAT el reporte queda dentro del paquete temporal. En PRD queda en el directorio del ambiente.
 - `.tmp/<feature-name>/queries/` y `.tmp/<feature-name>/comparisons/` para resultados de consultas y comparaciones.
+- `.tmp/<feature-name>/manual-tecnico/` para el manual de [Documentación técnica de Salesforce](../salesforce-technical-documentation/SKILL.md) y sus imágenes.
 - `.tmp/profiles/<org-alias>/<run-id>/` para informes internos de permisos y `queries.jsonl`, que contiene las consultas, los recuentos y los diagnósticos.
 
 Mantener `.tmp/` fuera del control de versiones según [Git y GitHub](../git-workflow/SKILL.md).
@@ -297,6 +298,10 @@ Usar `fast-deploy.js` para aplicar el ajuste en DEV o UAT con `NoTestRun`. Para 
 ### Despliegue de la mejora completa con Quick Deploy
 
 Validar primero con `validate.js`. Aplicar la mejora mediante Quick Deploy con una validación exitosa en la misma org, cuando Salesforce lo habilite y el despliegue esté autorizado según [Ambientes, alias y autorizaciones](#ambientes-alias-y-autorizaciones).
+
+### Manual técnico de la solución
+
+Cuando el usuario pida documentar una feature o un hotfix terminado para el área que le dará mantenimiento, seguir [Documentación técnica de Salesforce](../salesforce-technical-documentation/SKILL.md). Las bitácoras y los documentos de planificación sirven de apoyo y se mantienen aparte del manual.
 
 ### Reporte obligatorio al usuario
 

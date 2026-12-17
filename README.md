@@ -6,7 +6,7 @@ Repositorio de skills para asistentes de IA, organizadas por sistema. Cada siste
 
 | Sistema                            | Contenido                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| [Salesforce](salesforce/README.md) | Arquitectura de soluciones, desarrollo, flujo de trabajo con Git y scripts de Salesforce DX. |
+| [Salesforce](salesforce/README.md) | Arquitectura de soluciones, desarrollo, documentación técnica, flujo de trabajo con Git y scripts de Salesforce DX. |
 
 ## Skills y herramientas de Salesforce
 
@@ -14,6 +14,7 @@ Repositorio de skills para asistentes de IA, organizadas por sistema. Cada siste
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [Arquitectura de soluciones Salesforce](salesforce/salesforce-solution-architect/SKILL.md) | Definir requisitos, evaluar alternativas y preparar el plan de trabajo.              |
 | [Desarrollo Salesforce](salesforce/salesforce-development/SKILL.md)                        | Implementar el plan, gestionar metadatos y validar o desplegar cambios por ambiente. |
+| [Documentación técnica Salesforce](salesforce/salesforce-technical-documentation/SKILL.md) | Crear o actualizar el manual técnico de una solución ya desarrollada.                |
 | [Git](salesforce/git-workflow/SKILL.md)                                                    | Trabajar con ramas, revisar cambios y gestionar commits.                            |
 
 ### Instalar las skills de Salesforce
@@ -24,7 +25,7 @@ Con Node.js 22 o posterior, ejecuta el [instalador de skills](salesforce/install
 node salesforce/install-skills.js "/ruta/a/mi proyecto Salesforce/.agents/skills"
 ```
 
-La ruta base se crea si hace falta. El instalador copia directamente ahí las carpetas `git-workflow/`, `salesforce-development/` y `salesforce-solution-architect/` con sus `SKILL.md`, ejemplos de documentación y bitácoras, y plantillas de configuración. Al reinstalar, reemplaza los archivos coincidentes. Los scripts se copian al proyecto SFDX con el instalador de herramientas.
+La ruta base se crea si hace falta. El instalador copia directamente ahí las carpetas `git-workflow/`, `salesforce-development/`, `salesforce-solution-architect/` y `salesforce-technical-documentation/` con sus `SKILL.md`, ejemplos de documentación y bitácoras, y plantillas de configuración. Al reinstalar, reemplaza los archivos coincidentes. Los scripts se copian al proyecto SFDX con el instalador de herramientas.
 
 ### Instalar las herramientas de Salesforce
 

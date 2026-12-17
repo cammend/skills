@@ -6,6 +6,7 @@ Si eres un asistente de IA que trabaja en este proyecto, consulta las skills de 
 | --- | --- |
 | `salesforce-solution-architect` | Definir requisitos, analizar el impacto en Salesforce y preparar o actualizar el plan de trabajo. |
 | `salesforce-development` | Implementar ajustes aprobados, gestionar metadatos y variantes por ambiente, probar, validar y desplegar. |
+| `salesforce-technical-documentation` | Crear o actualizar el manual técnico de una solución ya desarrollada, con sus flujos, componentes e imágenes. |
 | `git-workflow` | Gestionar ramas, revisar el historial y los cambios, preparar commits y trabajar con pull requests. |
 
 Busca primero una copia local en el proyecto, por ejemplo en `.agents/skills/<nombre>/SKILL.md` o en el directorio de skills configurado para este repositorio. Si no está ahí, consulta el catálogo o los directorios de skills del asistente que estés usando. Si tienes acceso al repositorio desde el que se instalaron las herramientas, también puedes consultar `salesforce/<nombre>/SKILL.md` desde su raíz.
