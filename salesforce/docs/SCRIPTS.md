@@ -44,13 +44,33 @@ Los archivos se crean en el árbol de trabajo para que puedas revisarlos y compl
 
 ## Integrar un cambio y sincronizar PRD
 
-Con el árbol limpio y la rama del cambio publicada en `origin`, ejecuta:
+Con el árbol de trabajo limpio, ejecuta:
 
 ```bash
 node scripts/node/merge-change.js feature/mejoras-sv
 ```
 
-El script cambia a `main`, actualiza las referencias de `origin`, avanza `main` con fast-forward y aplica squash con `-X theirs`. Si quedan conflictos, resuélvelos, prepara los archivos y copia el comando de commit que imprime el script. El mensaje sigue el formato `Integra feature/mejoras-sv` e incluye la revisión de origen en el cuerpo del commit. Si el squash se completa sin conflictos y trae cambios, el script crea ese commit automáticamente.
+Antes de ejecutar cualquier comando de Git que cambie ramas, el índice o archivos, el script valida y muestra cada punto:
+
+- Identidad de Git (`user.name` y `user.email`), `.tmp/` ignorado en `.gitignore`, ninguna operación de Git en curso y el árbol de trabajo limpio, incluidos los archivos sin seguimiento.
+- `git fetch --prune origin`, la única operación que se conecta a GitHub. No cambia tus ramas ni tus archivos.
+- `main` frente a `origin/main`: si está atrás, se avanza con fast-forward. Si tiene commits propios sin publicar, como integraciones anteriores, se integra encima con un aviso. Si los dos lados se separaron, se detiene.
+- La rama del cambio puede existir solo en local, para un ajuste rápido que no subiste, o solo en GitHub. Si existe en ambos lados, las dos deben apuntar al mismo commit. Si no, el script se detiene e indica si falta un `git push` o un `git pull`.
+- Una simulación del squash con `git merge-tree`, sin tocar archivos. Detecta si la revisión ya está integrada o no aporta cambios, qué archivos quedarán con conflictos, qué archivos cambiaron en ambos lados (con `-X theirs` gana la rama) y si algún archivo ignorado se sobrescribiría.
+
+Después muestra los comandos que ejecutará: cambiar a `main`, avanzar `main` si hace falta, aplicar el squash con `-X theirs` y crear el commit `Integra feature/mejoras-sv` con la revisión de origen en el cuerpo. Si la simulación prevé conflictos, pide Enter para continuar. Cada paso muestra el comando, la salida de Git, el resultado y el estado del repositorio.
+
+Si un paso falla, el script muestra el mensaje original de Git y qué hacer en español, y guarda el avance en `.tmp/<nombre>/merge/estado-integracion.json`, o en `.tmp/hotfix/<nombre>/merge/` para un hotfix. Corrige la causa y vuelve a ejecutar el mismo comando. Si el squash dejó conflictos, resuélvelos y agrega los archivos con `git add`. El script valida la resolución y crea el commit. Si falló el commit, por ejemplo por un hook, el script retoma desde ese paso. Si el fallo ocurrió antes del squash, valida todo de nuevo. El archivo de avance se elimina al terminar. Para abandonar una integración con conflictos, ejecuta `git reset --merge` y borra ese archivo.
+
+Si tu llave SSH tiene frase, Git la pide en la consola durante el `git fetch`. Para no escribirla en cada ejecución, cárgala en `ssh-agent`. En Windows, con el agente de OpenSSH del sistema, configura una vez el servicio desde una terminal de administrador y luego agrega la llave:
+
+```powershell
+Get-Service ssh-agent | Set-Service -StartupType Automatic; Start-Service ssh-agent
+ssh-add $HOME\.ssh\id_ed25519
+git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+```
+
+La última línea hace que Git use ese mismo agente. Comprueba el acceso con `ssh -T git@github.com`.
 
 Cuando el cambio esté desplegado en PRD, ejecuta el retrieve que muestra la consola. Usa el `manifest/package.xml` de la raíz para abarcar los perfiles y los demás metadatos del proyecto que quieras sincronizar. Incluye en ese manifiesto los componentes cuyos permisos necesitas recuperar junto con los perfiles. Los archivos se descargan directamente al proyecto. Para el alias, el script lee `SF_PROJECT_NAME` de `.env` y usa el sufijo `-prd`. [Perfiles en Metadata API](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-profile.html)
 
@@ -60,7 +80,7 @@ En `main`, revisa los cambios del retrieve y ejecuta:
 node scripts/node/merge-change.js feature/mejoras-sv --sync-prd
 ```
 
-El script prepara los cambios de los directorios definidos en `packageDirectories` de `sfdx-project.json`. Puedes reintentarlo si ya quedaron cambios de esos directorios preparados. Si el índice contiene archivos de otras rutas, el script se detiene para que los revises. Cuando hay cambios que guardar, crea el commit `Sincroniza metadatos desde PRD para feature/mejoras-sv`. Para hotfixes usa la ruta `hotfix/<nombre>` en ambos comandos. Publica `main` después de revisar los commits.
+El script valida que la integración de ese cambio haya terminado, que estés en `main` sin squash ni conflictos pendientes y que el índice no contenga archivos fuera de los directorios definidos en `packageDirectories` de `sfdx-project.json`. Lista los archivos del retrieve que guardará y avisa si hay cambios en otras rutas que no se incluirán. Luego prepara esos directorios y crea el commit `Sincroniza metadatos desde PRD para feature/mejoras-sv`. Si falla, guarda el avance en `estado-sync-prd.json` junto al de la integración. Al volver a ejecutarlo, repite la preparación y el commit. Para hotfixes usa la ruta `hotfix/<nombre>` en ambos comandos. Publica `main` después de revisar los commits.
 
 ## Descargar variantes de un sandbox
 

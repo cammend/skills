@@ -69,9 +69,9 @@ git diff origin/main...HEAD
 
 ## Integrar en main y sincronizar los metadatos de PRD
 
-Empieza con el árbol de trabajo limpio y la feature o el hotfix publicados en `origin`.
+Empieza con el árbol de trabajo limpio. La rama puede estar solo en local o también en `origin`. Si está en ambos lados, deben estar igualadas.
 
-1. Ejecuta el script con la rama del cambio. Actualiza `main`, aplica squash con `-X theirs` y crea el commit `Integra feature/mi-mejora`. Si quedan conflictos, la consola muestra el comando para hacer ese mismo commit una vez resueltos.
+1. Ejecuta el script con la rama del cambio. Valida todo antes de cambiar el repositorio, actualiza `main`, aplica squash con `-X theirs` y crea el commit `Integra feature/mi-mejora`. Si un paso falla o quedan conflictos, muestra el error de Git y qué hacer, y guarda el avance en `.tmp/`. Al volver a ejecutar el mismo comando continúa desde ahí.
 
    ```bash
    node scripts/node/merge-change.js feature/mi-mejora
